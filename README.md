@@ -154,6 +154,19 @@ current published HTTP RFCs and OpenAPI Specification 3.2.1. The
 Internet-Draft (draft-ietf-httpapi-idempotency-key-header-09), not a
 published RFC, as of that date.
 
+## Project files
+
+-   [LICENSE](./LICENSE) --- Apache License 2.0, the license used for
+    the open-source skills in
+-   [CONTRIBUTING.md](./CONTRIBUTING.md) --- how to change a skill or add
+    one under either category.
+-   [SECURITY.md](./SECURITY.md) --- how to report skill guidance that
+    would lead an agent to build an unsafe API.
+-   [templates/SKILL.md](./templates/SKILL.md) --- starter with Claude
+    Agent Skills frontmatter and this repository's section order.
+-   [evals/evals.json](./evals/evals.json) --- task prompts and
+    expectations for both skills, in the skill-creator eval shape.
+
 ## Official skill-format references
 
 -   [Cursor --- Agent Skills](https://cursor.com/docs/skills)
