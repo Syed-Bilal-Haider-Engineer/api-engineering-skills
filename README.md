@@ -1,5 +1,7 @@
 # API Engineering Skills
 
+[![skills.sh](https://skills.sh/b/Syed-Bilal-Haider-Engineer/api-engineering-skills)](https://skills.sh/Syed-Bilal-Haider-Engineer/api-engineering-skills)
+
 Two focused, portable Agent Skills for AI coding agents:
 
 1. **API Development** — implementing reliable HTTP APIs.
