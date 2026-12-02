@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "api-engineering-skills",
+  "version": "1.0.0",
+  "description": "Agent Skills for HTTP API implementation and RESTful API design. API Development covers contracts, validation, errors, security, and OpenAPI. RESTful API Design covers resources, interactions, and REST constraints.",
+  "author": {
+    "name": "Syed Bilal Haider",
+    "email": "bilaldev151214@gmail.com",
+    "url": "https://github.com/Syed-Bilal-Haider-Engineer"
+  },
+  "homepage": "https://github.com/Syed-Bilal-Haider-Engineer/api-engineering-skills",
+  "repository": "https://github.com/Syed-Bilal-Haider-Engineer/api-engineering-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "api",
+    "http",
+    "rest",
+    "openapi",
+    "agent-skills"
+  ]
+}
