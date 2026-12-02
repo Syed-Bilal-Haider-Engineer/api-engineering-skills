@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/logo.png" alt="TU Chemnitz API Engineering Skills" width="480">
+</p>
+
 # API Engineering Skills
 
 [![skills.sh](https://skills.sh/b/Syed-Bilal-Haider-Engineer/api-engineering-skills)](https://skills.sh/Syed-Bilal-Haider-Engineer/api-engineering-skills)
