@@ -1,27 +1,24 @@
 ---
-name: template-skill
+name: skill-name
 description: >
-  Starter for a new skill in this repository. Use only while authoring
-  or revising a skill, not while implementing an endpoint or designing
-  resources. Copy it to skills/<skill-name>/SKILL.md. Use API Development
-  for HTTP implementation, validation, errors, security, and OpenAPI.
-  Use RESTful API Design for resource modelling and REST constraints.
+  State what the skill does and when to apply it, in third person.
+  Name the paired skill when the task crosses from HTTP implementation
+  into REST design, or the reverse.
 ---
 
 # Skill title
 
-Replace this template. Do not load it for an API task. `name` must match
-the destination folder, use lowercase letters, numbers, and hyphens, and
-stay within 64 characters. Do not use `anthropic` or `claude` in `name`.
-The description must say what the skill does and when to use it, in at
-most 1,024 characters, and must name the paired skill when the task
-crosses the HTTP-versus-REST boundary.
+Copy this file to `skills/<skill-name>/SKILL.md` and replace every
+placeholder. `name` must match that destination folder, use lowercase
+letters, numbers, and hyphens, and stay within 64 characters. Do not use
+`anthropic` or `claude` in `name`. The description must say what the
+skill does and when to use it, in at most 1,024 characters.
 
 Delete every author note, including this one, before submitting.
 
 ## 1. Skill name and scope
 
-**Skill name:** 
+**Skill name:**
 
 State the category this skill belongs to:
 
@@ -51,30 +48,21 @@ repository:
    including hypermedia, is in scope. That judgement belongs to
    **RESTful API Design**.
 
+Tell the agent to read `references/` only when a step needs a citation
+or a worked example.
+
 ## 4. Best practices and standards
 
-List only rules this skill owns. Cite the specification, not a framework
-default. Record the date the citations were checked.
-
-Standards already used by this repository:
-
-| Topic | Reference |
-| --- | --- |
-| HTTP semantics | RFC 9110 |
-| HTTP caching | RFC 9111 |
-| Problem Details | RFC 9457 |
-| REST constraints | Fielding, Chapter 5 |
-| JSON Patch / JSON Merge Patch | RFC 6902 / RFC 7396 |
-| Web Linking | RFC 8288 |
-| OpenAPI | Specification 3.2.1 |
-| API security | OWASP API Security Top 10 |
+List only rules this skill owns. Put the RFC table in
+`references/standards.md` and link it here. Record the date the
+citations were checked.
 
 `Idempotency-Key` is an IETF Internet-Draft, not a published RFC. Say so
 if the skill mentions it.
 
 ## 5. Examples
 
-Give one correct example and, where useful, a weaker alternative. Use
+Put worked examples in `references/examples.md` and link them here. Use
 placeholder identifiers (`ord_123`, `cus_42`) and the host `example.com`.
 No live credentials, tokens, or customer data.
 
@@ -101,6 +89,6 @@ No live credentials, tokens, or customer data.
 - **RESTful API Design** — resources, URIs, uniform interface,
   statelessness, cacheability, layered system, and hypermedia.
 
-Link the specifications this skill cites, then add the currency note:
+Link `references/standards.md`, then add the currency note:
 
 **Standards currency note:** References were checked on YYYY-MM-DD.
