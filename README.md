@@ -11,74 +11,46 @@ built with HTTP" with "an API that satisfies REST".
 
 ## Package layout
 
-This archive contains equivalent copies for three agent environments:
+Skill instructions are shared. Host-specific files only identify the
+plugin.
 
 ``` text
-cursor/
-  .cursor/skills/
-    api-development/SKILL.md
-    restful-api-design/SKILL.md
-
-codex/
-  .agents/skills/
-    api-development/SKILL.md
-    restful-api-design/SKILL.md
-
-claude/
-  .claude/skills/
-    api-development/SKILL.md
-    restful-api-design/SKILL.md
+api-engineering-skills/
+├── plugin.json
+├── .claude-plugin/
+│   └── plugin.json
+└── skills/
+    ├── api-development/SKILL.md
+    └── restful-api-design/SKILL.md
 ```
+
+`plugin.json` is the portable [Agent Plugins](https://agent-plugins.org/specification)
+manifest. Cursor and OpenAI load it, then read `skills/`. Claude Code
+reads `.claude-plugin/plugin.json` for its own metadata and uses the
+same `skills/` directory.
 
 Each skill uses the standard `SKILL.md` filename and frontmatter with a
 `name` and a task-specific `description`.
 
 ## Install
 
-Choose **one** target environment and copy that directory's hidden
-folder into your project root.
+Install this repository as one plugin. Do not also copy `skills/` into
+`.cursor/skills`, `.agents/skills`, or `.claude/skills` in the same
+project. Those locations are scanned separately, and the agent would
+load each skill twice.
 
-### Cursor
+### Cursor and OpenAI
 
-Copy `cursor/.cursor/` into the repository root:
-
-``` text
-your-project/
-  .cursor/
-    skills/
-      api-development/SKILL.md
-      restful-api-design/SKILL.md
-```
-
-### OpenAI Codex
-
-Copy `codex/.agents/` into the repository root:
-
-``` text
-your-project/
-  .agents/
-    skills/
-      api-development/SKILL.md
-      restful-api-design/SKILL.md
-```
+Both hosts use the root `plugin.json`. In Cursor, install the plugin
+from Customize, or develop it from `~/.cursor/plugins/local`. OpenAI
+Codex and ChatGPT accept the same portable manifest and discover skills
+from `skills/`.
 
 ### Claude Code
 
-Copy `claude/.claude/` into the repository root:
-
-``` text
-your-project/
-  .claude/
-    skills/
-      api-development/SKILL.md
-      restful-api-design/SKILL.md
-```
-
-**Important:** Cursor supports multiple compatible skill directories,
-including `.cursor/skills`, `.agents/skills`, `.claude/skills`, and
-`.codex/skills`. Do not copy all three variants into the same repository
-unless you intentionally want duplicate skill discovery. Choose one
-directory for the agent you are using.
+Claude Code uses `.claude-plugin/plugin.json` for the plugin name,
+version, description, and author. Skills stay in `skills/`. Load the
+repository with `--plugin-dir`, or add it to a Claude Code marketplace.
 
 ## Which skill should the agent load?
 
@@ -156,8 +128,11 @@ published RFC, as of that date.
 
 ## Project files
 
--   [LICENSE](./LICENSE) --- Apache License 2.0, the license used for
-    the open-source skills in
+-   [LICENSE](./LICENSE) --- Apache License 2.0.
+-   [plugin.json](./plugin.json) --- portable Agent Plugins manifest for
+    Cursor and OpenAI.
+-   [.claude-plugin/plugin.json](./.claude-plugin/plugin.json) --- Claude
+    Code plugin metadata.
 -   [CONTRIBUTING.md](./CONTRIBUTING.md) --- how to change a skill or add
     one under either category.
 -   [SECURITY.md](./SECURITY.md) --- how to report skill guidance that
