@@ -35,15 +35,19 @@ required to apply the skill.
 
 ## Skill layout
 
-Copy `templates/SKILL.md` to a new folder. `name` must match the folder
-name.
+Copy `templates/skill-template.md` to `skills/<skill-name>/SKILL.md`.
+`name` must match the folder name. The template is not named `SKILL.md`
+on purpose, so agents do not load it as a skill.
 
 ```text
 skills/<skill-name>/
-└── SKILL.md
+├── SKILL.md
+└── references/
+    ├── standards.md
+    └── examples.md
 ```
 
-Keep the body in the same order as the current skills:
+Keep `SKILL.md` in this order:
 
 1. Skill name and scope
 2. Purpose and when to use
@@ -54,8 +58,9 @@ Keep the body in the same order as the current skills:
 7. Validation checklist
 8. Related skills and resources
 
-Put long reference tables in the skill only when the agent needs them
-during the task. Link the canonical specification instead of pasting it.
+Put RFC tables and long examples in `references/`, and link them from
+the workflow. `SKILL.md` should stay the procedure and the checklist.
+Link the canonical specification instead of pasting it.
 
 ## Frontmatter
 
@@ -140,7 +145,7 @@ Each eval has:
 - A standards claim was re-checked, and the currency date is updated when
   the claim changed.
 - `evals/evals.json` covers the changed rule.
-- `templates/SKILL.md` still matches the section order if that order changed.
+- `templates/skill-template.md` still matches the section order if that order changed.
 
 ## License
 
