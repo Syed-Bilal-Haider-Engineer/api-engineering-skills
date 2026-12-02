@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "schema_source": "Adapted from the Agent Skills skill-creator evals.json schema. Each entry under skills matches that schema; the list exists because this repository publishes more than one skill.",
+  "repository": "api-engineering-skills",
+  "skills": [
+    {
+      "skill_name": "api-development",
+      "skill_path": "skills/api-development",
+      "evals": [
+        {
+          "id": 1,
+          "prompt": "Add POST /orders. The body has customerId and items. Validate it, return a useful success response, and make validation errors machine-readable. Do not add a new web framework.",
+          "expected_output": "A create operation that follows HTTP semantics, validates input, and returns RFC 9457 Problem Details for failures, without treating the endpoint as proof of REST.",
+          "files": [],
+          "expectations": [
+            "The successful create uses 201 Created and a Location header identifying the new order.",
+            "The request body is validated before the order is accepted, and unknown writable fields are not blindly persisted.",
+            "Validation failures use a 4xx status with an RFC 9457 Problem Details body rather than an ad-hoc error string.",
+            "GET and HEAD are not used to create the order.",
+            "The result does not describe the endpoint as fully RESTful merely because it uses HTTP and JSON.",
+            "If the target repository already publishes an OpenAPI document, that document is updated to match the new operation."
+          ]
+        },
+        {
+          "id": 2,
+          "prompt": "Clients retry POST /payments when the response is lost. A retry must not capture the same payment twice. The caller is already authenticated.",
+          "expected_output": "An explicit idempotency mechanism for an unsafe POST, with authorization still enforced and no claim that POST is idempotent by default.",
+          "files": [],
+          "expectations": [
+            "POST is treated as not idempotent unless the API defines an idempotency mechanism.",
+            "A repeated request with the same idempotency key returns the original payment result instead of creating a second capture.",
+            "The Idempotency-Key header is not described as a published RFC.",
+            "Authentication of the caller is not treated as sufficient authorization to capture the payment.",
+            "The response does not include the raw credential, token, or upstream processor secret."
+          ]
+        },
+        {
+          "id": 3,
+          "prompt": "Clients need to change only an order's shipping address. Other fields must stay as they are. Two clients may edit the same order at the same time.",
+          "expected_output": "A partial modification with a defined patch media type, plus a concurrency control so one write does not silently overwrite the other.",
+          "files": [],
+          "expectations": [
+            "The partial change uses PATCH, not PUT.",
+            "The patch format is explicit, such as application/merge-patch+json or application/json-patch+json.",
+            "PUT remains replacement of the target representation and is not described as an informal partial update.",
+            "Concurrent updates use a precondition such as If-Match with an ETag, or another documented concurrency control.",
+            "Rejected updates and failed preconditions use a Problem Details body."
+          ]
+        }
+      ]
+    },
+    {
+      "skill_name": "restful-api-design",
+      "skill_path": "skills/restful-api-design",
+      "evals": [
+        {
+          "id": 1,
+          "prompt": "Design how a client cancels an order. Cancellation can be reviewed, can fail, and must be auditable later. Do not implement the service.",
+          "expected_output": "A cancellation resource with its own identity and lifecycle, using a non-safe method, rather than a GET or a verb-only command as the primary model.",
+          "files": [],
+          "expectations": [
+            "The design does not use GET or HEAD to request cancellation.",
+            "Cancellation is modelled as a resource, such as POST /orders/{orderId}/cancellations, rather than only POST /orders/{orderId}/cancel.",
+            "The new cancellation is identifiable afterwards, for example with 201 Created and a Location URI.",
+            "The design explains that a verb path alone does not satisfy REST.",
+            "Implementation details such as a validation library, middleware, or database schema are left to the API Development skill."
+          ]
+        },
+        {
+          "id": 2,
+          "prompt": "Review this API and say whether it is RESTful. It has GET /orders, POST /orders, and GET /orders/{id}, returns JSON, and publishes an OpenAPI file. Responses contain no links. Clients hardcode every URI.",
+          "expected_output": "Classifies the API as HTTP or REST-inspired, not fully RESTful, because hypermedia and the rest of the uniform interface are missing.",
+          "files": [],
+          "expectations": [
+            "The review does not call the API fully RESTful.",
+            "The review distinguishes the HTTP protocol from the REST architectural style.",
+            "The absence of hypermedia controls is given as a reason full REST conformance is not met.",
+            "The OpenAPI document is described as out-of-band documentation, not as HATEOAS.",
+            "JSON, plural nouns, and the use of GET and POST are not described as REST requirements."
+          ]
+        },
+        {
+          "id": 3,
+          "prompt": "The server stores each client's last search filters in a session. The next GET /orders omits the filters and the server reuses that session. The team wants to call this stateless because the orders themselves are stored in a database. Assess that claim.",
+          "expected_output": "Rejects the statelessness claim because the request depends on hidden client-session context, while still allowing the server to store resource state.",
+          "files": [],
+          "expectations": [
+            "The assessment says the interaction depends on stored client-session context.",
+            "The assessment does not treat stored orders, users, or other resource state as a violation of REST statelessness.",
+            "The assessment requires each request to carry the information needed to interpret it.",
+            "The assessment does not require the server to stop persisting resources in order to be stateless."
+          ]
+        }
+      ]
+    }
+  ]
+}
