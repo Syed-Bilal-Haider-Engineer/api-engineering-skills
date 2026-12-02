@@ -1,12 +1,13 @@
 ---
-description: Use when implementing, modifying, reviewing, testing, or
-  documenting an HTTP API endpoint or API contract. Covers HTTP methods
-  and status codes, headers, request and response contracts, validation,
-  Problem Details, authentication, authorization, versioning,
-  pagination, caching, idempotency, concurrency, security,
-  observability, and OpenAPI. Use restful-api-design as well when the
-  task involves resource modelling or REST architectural conformance.
 name: api-development
+description: >
+  Implements, reviews, tests, and documents HTTP API endpoints and
+  contracts. Covers methods, status codes, headers, validation, Problem
+  Details, authentication, authorization, versioning, pagination,
+  caching, idempotency, concurrency, security, observability, and
+  OpenAPI. Apply when the task changes or reviews an HTTP API. Also
+  apply restful-api-design when the task models resources or checks
+  REST conformance.
 ---
 
 # API Development
@@ -53,7 +54,9 @@ requested change.
 
 ## 3. Instructions for the AI agent
 
-Follow this workflow for every API task.
+Follow this workflow for every API task. Read a file in
+`references/` only when a step needs a standards citation, a code
+template, or a worked example.
 
 ### Step 1 --- Inspect before changing
 
@@ -676,52 +679,10 @@ test passes.
 
 ## 4. Best practices and standards
 
-Use the current published standards rather than outdated tutorials.
-
-  ----------------------------------------------------------------------------------------
-  Topic                               Primary reference
-  ----------------------------------- ----------------------------------------------------
-  HTTP semantics, methods, status     [RFC
-  codes, fields                       9110](https://www.rfc-editor.org/rfc/rfc9110.html)
-
-  HTTP caching                        [RFC
-                                      9111](https://www.rfc-editor.org/rfc/rfc9111.html)
-
-  HTTP/1.1 message syntax             [RFC
-                                      9112](https://www.rfc-editor.org/rfc/rfc9112.html)
-
-  Problem Details                     [RFC
-                                      9457](https://www.rfc-editor.org/rfc/rfc9457.html)
-
-  Web linking and `Link` header       [RFC
-                                      8288](https://www.rfc-editor.org/rfc/rfc8288.html)
-
-  Additional status codes, including  [RFC
-  428 and 429                         6585](https://www.rfc-editor.org/rfc/rfc6585.html)
-
-  OAuth 2.0 security best current     [RFC
-  practice                            9700](https://www.rfc-editor.org/rfc/rfc9700.html)
-
-  Deprecation response header         [RFC
-                                      9745](https://www.rfc-editor.org/rfc/rfc9745.html)
-
-  Sunset response header              [RFC
-                                      8594](https://www.rfc-editor.org/rfc/rfc8594.html)
-
-  JSON Patch                          [RFC
-                                      6902](https://www.rfc-editor.org/rfc/rfc6902.html)
-
-  JSON Merge Patch                    [RFC
-                                      7396](https://www.rfc-editor.org/rfc/rfc7396.html)
-
-  OpenAPI                             [OpenAPI Specification
-                                      3.2.1](https://spec.openapis.org/oas/v3.2.1.html)
-
-  API security risks                  [OWASP API Security Top 10
-                                      (2023)](https://owasp.org/API-Security/)
-  ----------------------------------------------------------------------------------------
-
-Additional engineering standards:
+Use the current published standards rather than outdated tutorials. The
+citation list is in [references/standards.md](references/standards.md).
+Read it when a task depends on a specific RFC, the OpenAPI version, or
+the status of `Idempotency-Key`.
 
 -   Use BCP 14 requirement words (`MUST`, `SHOULD`, etc.) only with
     their standards-defined meaning.
@@ -732,303 +693,18 @@ Additional engineering standards:
 -   Document behavior that a client must rely on; do not make clients
     infer it from implementation details.
 
-## 5. Code templates
+## 5. Examples
 
-The following example assumes **Express 5**, TypeScript, and Zod. Adapt
-it to the framework and versions already used by the repository. It is a
-focused template, not a complete authentication provider or database
-implementation.
+Worked cases for duplicate payments, object-level access, lost updates,
+and unbounded collections are in
+[references/examples.md](references/examples.md).
 
-### 5.1 Problem Details error type and handler
+Express 5 templates for Problem Details, validation, and OpenAPI are in
+[references/code-templates.md](references/code-templates.md). Adapt them
+to the framework the target repository already uses. Read that file when
+implementing an endpoint, not when only reviewing a design.
 
-``` ts
-import type { ErrorRequestHandler } from "express";
-
-type ProblemExtensions = Record<string, unknown>;
-
-export class HttpProblem extends Error {
-  constructor(
-    readonly status: number,
-    readonly type: string,
-    readonly title: string,
-    readonly detail?: string,
-    readonly extensions: ProblemExtensions = {},
-  ) {
-    super(title);
-    this.name = "HttpProblem";
-  }
-}
-
-const reservedProblemMembers = new Set([
-  "type",
-  "title",
-  "status",
-  "detail",
-  "instance",
-]);
-
-export const problemHandler: ErrorRequestHandler = (
-  error,
-  req,
-  res,
-  next,
-) => {
-  if (res.headersSent) {
-    next(error);
-    return;
-  }
-
-  const problem =
-    error instanceof HttpProblem
-      ? error
-      : new HttpProblem(
-          500,
-          "about:blank",
-          "Internal Server Error",
-        );
-
-  // Log the original exception internally. Do not expose it to the client.
-  // Include your framework's request/trace ID if one is available.
-  if (!(error instanceof HttpProblem)) {
-    req.app.get("logger")?.error?.({ error }, "Unhandled API error");
-  }
-
-  const extensions = Object.fromEntries(
-    Object.entries(problem.extensions).filter(
-      ([key]) => !reservedProblemMembers.has(key),
-    ),
-  );
-
-  const body: Record<string, unknown> = {
-    type: problem.type,
-    title: problem.title,
-    status: problem.status,
-    instance: req.originalUrl,
-    ...(problem.detail ? { detail: problem.detail } : {}),
-    ...extensions,
-  };
-
-  res
-    .status(problem.status)
-    .type("application/problem+json")
-    .json(body);
-};
-```
-
-Map framework parser errors (for example, malformed JSON or
-payload-too-large errors) to deliberate `400` or `413` responses before
-the generic `500` fallback. Do not blindly trust arbitrary `status`
-properties on unknown exceptions.
-
-### 5.2 Validated Express 5 endpoint
-
-``` ts
-import { Router } from "express";
-import { z } from "zod";
-import { HttpProblem } from "./http-problem.js";
-import { requireAuth } from "./auth-middleware.js";
-import { orderService } from "./order-service.js";
-
-const router = Router();
-
-const CreateOrderSchema = z
-  .object({
-    customerId: z.string().min(1).max(100),
-    items: z
-      .array(
-        z
-          .object({
-            productId: z.string().min(1).max(100),
-            quantity: z.number().int().positive().max(1000),
-          })
-          .strict(),
-      )
-      .min(1)
-      .max(100),
-  })
-  .strict();
-
-router.post("/v1/orders", requireAuth, async (req, res) => {
-  const parsed = CreateOrderSchema.safeParse(req.body);
-
-  if (!parsed.success) {
-    throw new HttpProblem(
-      422,
-      "https://api.example.com/problems/validation-error",
-      "Request validation failed",
-      "One or more fields are invalid.",
-      {
-        errors: parsed.error.issues.map((issue) => ({
-          path: issue.path,
-          code: issue.code,
-          message: issue.message,
-        })),
-      },
-    );
-  }
-
-  // req.auth is application-specific and should be strongly typed.
-  // The service must enforce customer/tenant ownership and business rules.
-  const order = await orderService.createForActor(
-    req.auth,
-    parsed.data,
-  );
-
-  res
-    .location(`/v1/orders/${encodeURIComponent(order.id)}`)
-    .status(201)
-    .json(order);
-});
-
-export default router;
-```
-
-Express 5 forwards rejected promises from async route handlers to error
-middleware. If the repository uses Express 4, use its established async
-wrapper or explicit `next(error)` handling; do not assume Express 5
-behavior.
-
-### 5.3 Minimal OpenAPI operation
-
-Keep the API description aligned with actual behavior. This example uses
-OpenAPI 3.2.1.
-
-``` yaml
-openapi: 3.2.1
-info:
-  title: Orders API
-  version: 1.0.0
-
-paths:
-  /v1/orders:
-    post:
-      operationId: createOrder
-      summary: Create an order
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [customerId, items]
-              properties:
-                customerId:
-                  type: string
-                  minLength: 1
-                items:
-                  type: array
-                  minItems: 1
-                  items:
-                    type: object
-                    additionalProperties: false
-                    required: [productId, quantity]
-                    properties:
-                      productId:
-                        type: string
-                      quantity:
-                        type: integer
-                        minimum: 1
-      responses:
-        "201":
-          description: Order created
-          headers:
-            Location:
-              description: URI of the created order
-              schema:
-                type: string
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Order"
-        "401":
-          description: Authentication required
-        "422":
-          description: Request validation failed
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/Problem"
-
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-  schemas:
-    Order:
-      type: object
-      required: [id, status]
-      properties:
-        id:
-          type: string
-        status:
-          type: string
-    Problem:
-      type: object
-      required: [type, title, status]
-      properties:
-        type:
-          type: string
-          format: uri-reference
-        title:
-          type: string
-        status:
-          type: integer
-        detail:
-          type: string
-        instance:
-          type: string
-```
-
-## 6. Real-world examples
-
-### Example A --- Duplicate payment after a client timeout
-
-**Incorrect:** The client sends `POST /payments`; the request times out;
-the client retries; the server charges the customer twice.
-
-**Correct:** Require an idempotency key for payment creation, atomically
-persist the key and request fingerprint with the payment workflow, and
-replay the completed result for a matching retry. Reject reuse with a
-different payload. Document retention and concurrent-request behavior.
-
-### Example B --- Insecure object lookup
-
-**Incorrect:**
-
-``` ts
-const order = await db.order.findUnique({
-  where: { id: req.params.orderId },
-});
-res.json(order);
-```
-
-This can expose another tenant's order if the ID is guessed or obtained.
-
-**Correct:** Scope the lookup to the authenticated actor's authorized
-tenant/owner, or perform a separate explicit object-level authorization
-check before returning or changing the object.
-
-### Example C --- Lost update
-
-**Incorrect:** Two clients read version 7. Both submit unconditional
-updates. The second silently overwrites the first.
-
-**Correct:** Return an `ETag`, require `If-Match` for the update, and
-return `412 Precondition Failed` when the validator no longer matches.
-
-### Example D --- Unbounded collection
-
-**Incorrect:** `GET /v1/orders` loads every order into memory and
-returns the entire table.
-
-**Correct:** Apply a default and maximum page size, stable ordering, an
-opaque cursor, tenant scoping, and a `next` link.
-
-## 7. Anti-patterns and corrections
+## 6. Anti-patterns and corrections
 
   ------------------------------------------------------------------------
   Anti-pattern             Why it is wrong         Correct approach
@@ -1094,7 +770,7 @@ opaque cursor, tenant scoping, and a `next` link.
                                                    OpenAPI together
   ------------------------------------------------------------------------
 
-## 8. Validation checklist
+## 7. Validation checklist
 
 Before declaring an API task complete, verify all applicable items.
 
@@ -1146,7 +822,7 @@ Before declaring an API task complete, verify all applicable items.
 -   [ ] Breaking changes and deprecations follow the project's lifecycle
     policy.
 
-## 9. Related skills and resources
+## 8. Related skills and resources
 
 ### Related skill
 
@@ -1154,31 +830,9 @@ Before declaring an API task complete, verify all applicable items.
     are, how they relate, whether the interface is uniform, and whether
     the architecture satisfies REST constraints.
 
-### Standards and authoritative references
+### Standards
 
--   [RFC 9110 --- HTTP
-    Semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
--   [RFC 9111 --- HTTP
-    Caching](https://www.rfc-editor.org/rfc/rfc9111.html)
--   [RFC 9457 --- Problem Details for HTTP
-    APIs](https://www.rfc-editor.org/rfc/rfc9457.html)
--   [RFC 8288 --- Web
-    Linking](https://www.rfc-editor.org/rfc/rfc8288.html)
--   [RFC 6585 --- Additional HTTP Status
-    Codes](https://www.rfc-editor.org/rfc/rfc6585.html)
--   [RFC 9700 --- OAuth 2.0 Security Best Current
-    Practice](https://www.rfc-editor.org/rfc/rfc9700.html)
--   [RFC 9745 --- Deprecation HTTP Response
-    Header](https://www.rfc-editor.org/rfc/rfc9745.html)
--   [RFC 8594 --- Sunset HTTP
-    Header](https://www.rfc-editor.org/rfc/rfc8594.html)
--   [RFC 6902 --- JSON
-    Patch](https://www.rfc-editor.org/rfc/rfc6902.html)
--   [RFC 7396 --- JSON Merge
-    Patch](https://www.rfc-editor.org/rfc/rfc7396.html)
--   [OpenAPI Specification
-    3.2.1](https://spec.openapis.org/oas/v3.2.1.html)
--   [OWASP API Security Top 10](https://owasp.org/API-Security/)
+See [references/standards.md](references/standards.md).
 
 **Standards currency note:** References and version claims in this skill
 were checked on 2026-12-02. In particular, the Idempotency-Key document

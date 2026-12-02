@@ -1,10 +1,11 @@
 ---
-description: Use when modelling API resources, designing URI spaces and
-  representations, selecting HTTP interactions, assessing REST
-  conformance, or reviewing client-server, statelessness, caching,
-  uniform-interface, layered-system, and hypermedia decisions. Pair with
-  api-development when implementing the resulting HTTP API.
 name: restful-api-design
+description: >
+  Models API resources, URI spaces, and representations, and reviews
+  REST constraints: client-server, statelessness, caching, uniform
+  interface, layered system, and hypermedia. Apply when choosing or
+  reviewing a resource model or REST conformance. Pair with
+  api-development when implementing the resulting HTTP API.
 ---
 
 # RESTful API Design
@@ -60,6 +61,10 @@ If it asks both what the API should mean and how to implement it, use
 both skills.
 
 ## 3. Instructions for the AI agent
+
+Follow these steps before implementation. Read a file in
+`references/` only when a step needs a standards citation or a
+worked example.
 
 ### Step 1 --- Establish the architectural goal
 
@@ -621,121 +626,15 @@ describe them as REST requirements.
 
 ### Authoritative references
 
-  -------------------------------------------------------------------------------------------------------------
-  Topic                               Reference
-  ----------------------------------- -------------------------------------------------------------------------
-  REST architectural style and        [Roy Fielding's dissertation, Chapter
-  constraints                         5](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm)
+The citation list is in [references/standards.md](references/standards.md).
+Read it when a review depends on Fielding, an HTTP RFC, or OpenAPI.
 
-  HTTP semantics and methods          [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
+## 5. Examples
 
-  HTTP caching                        [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html)
-
-  URI generic syntax                  [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986.html)
-
-  Web Linking and Link relations      [RFC 8288](https://www.rfc-editor.org/rfc/rfc8288.html)
-
-  JSON Patch                          [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902.html)
-
-  JSON Merge Patch                    [RFC 7396](https://www.rfc-editor.org/rfc/rfc7396.html)
-
-  OpenAPI                             [OpenAPI Specification 3.2.1](https://spec.openapis.org/oas/v3.2.1.html)
-  -------------------------------------------------------------------------------------------------------------
-
-## 5. Design examples
-
-### Example A --- Orders collection
-
-**Weak design:**
-
-``` http
-POST /getOrders
-POST /findOrdersByStatus
-```
-
-**Resource-oriented design:**
-
-``` http
-GET /orders
-GET /orders?status=paid
-GET /orders?status=paid&limit=20
-GET /orders/ord_123
-```
-
-Filtering and pagination select a representation of a collection; they
-do not need a separate verb-like endpoint for each filter.
-
-### Example B --- Create and retrieve an order
-
-``` http
-POST /orders
-Content-Type: application/json
-
-{
-  "customerId": "cus_42",
-  "items": [
-    { "productId": "prod_7", "quantity": 2 }
-  ]
-}
-```
-
-A successful creation normally returns `201 Created` and a `Location`
-identifying the new resource. The client can then retrieve it with
-`GET /orders/{orderId}`.
-
-### Example C --- Replace versus partially modify
-
-Replace the complete intended representation:
-
-``` http
-PUT /orders/ord_123
-Content-Type: application/json
-
-{
-  "customerId": "cus_42",
-  "status": "confirmed",
-  "shippingAddress": {
-    "city": "Chemnitz",
-    "country": "DE"
-  }
-}
-```
-
-Modify selected fields using a defined patch format:
-
-``` http
-PATCH /orders/ord_123
-Content-Type: application/merge-patch+json
-
-{
-  "status": "confirmed"
-}
-```
-
-Do not describe a partial JSON object as `PUT` unless the API
-deliberately defines replacement semantics differently and documents
-that deviation.
-
-### Example D --- Pagination links
-
-A collection response can expose the next page as a hypermedia link:
-
-``` http
-HTTP/1.1 200 OK
-Content-Type: application/json
-Link: </orders?limit=20&cursor=opaque-value>; rel="next"
-
-{
-  "data": [
-    { "id": "ord_101" },
-    { "id": "ord_102" }
-  ]
-}
-```
-
-The client follows the link rather than reconstructing cursor internals.
-The server remains free to change the internal pagination implementation
-while preserving the link contract.
+Worked resource designs, including collections, creation, replacement
+versus patch, and pagination links, are in
+[references/examples.md](references/examples.md). Read that file when
+the task needs an example, not for every review.
 
 ## 6. Anti-patterns and corrections
 
@@ -858,25 +757,9 @@ while preserving the link contract.
     versioning, pagination, caching, idempotency, security, OpenAPI, and
     testing.
 
-### Authoritative resources
+### Standards
 
--   [Roy Fielding --- Architectural Styles and the Design of
-    Network-based Software Architectures, Chapter
-    5](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm)
--   [RFC 9110 --- HTTP
-    Semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
--   [RFC 9111 --- HTTP
-    Caching](https://www.rfc-editor.org/rfc/rfc9111.html)
--   [RFC 3986 --- URI Generic
-    Syntax](https://www.rfc-editor.org/rfc/rfc3986.html)
--   [RFC 8288 --- Web
-    Linking](https://www.rfc-editor.org/rfc/rfc8288.html)
--   [RFC 6902 --- JSON
-    Patch](https://www.rfc-editor.org/rfc/rfc6902.html)
--   [RFC 7396 --- JSON Merge
-    Patch](https://www.rfc-editor.org/rfc/rfc7396.html)
--   [OpenAPI Specification
-    3.2.1](https://spec.openapis.org/oas/v3.2.1.html)
+See [references/standards.md](references/standards.md).
 
 **Standards currency note:** References and version claims in this skill
 were checked on 2026-12-02. HTTP semantics and REST architecture are
